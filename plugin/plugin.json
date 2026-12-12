@@ -1,0 +1,107 @@
+{
+  "manifestVersion": 1,
+  "version": "0.1.0",
+  "publisher": "panoone",
+  "license": "LicenseRef-PanoOne",
+  "engines": {
+    "panoone": ">=0.7.0-0 <2.0.0",
+    "pluginApi": "~0.1.0"
+  },
+  "platforms": [
+    "any"
+  ],
+  "id": "panoone.mapillary",
+  "displayName": {
+    "en": "Mapillary",
+    "zh-CN": "Mapillary",
+    "ja": "Mapillary",
+    "es": "Mapillary"
+  },
+  "description": {
+    "en": "Street-level imagery from Mapillary.",
+    "zh-CN": "Mapillary 街景影像。",
+    "ja": "Mapillary のストリートレベル画像。",
+    "es": "Imágenes a nivel de calle de Mapillary."
+  },
+  "runtime": {
+    "type": "python",
+    "entry": "main.py"
+  },
+  "activation": [
+    "onSource:mapillary"
+  ],
+  "permissions": {
+    "network": {
+      "mode": "gateway",
+      "hosts": [
+        "graph.mapillary.com",
+        "tiles.mapillary.com",
+        "*.fbcdn.net"
+      ]
+    },
+    "secrets": {
+      "inject": [
+        "accessToken"
+      ]
+    },
+    "filesystem": "scoped"
+  },
+  "credentials": [
+    {
+      "id": "accessToken",
+      "kind": "token",
+      "env": "MAPILLARY_ACCESS_TOKEN",
+      "label": {
+        "en": "Access token",
+        "zh-CN": "访问令牌",
+        "ja": "アクセストークン",
+        "es": "Token de acceso"
+      },
+      "check": "source.checkCredential"
+    }
+  ],
+  "contributes": {
+    "sources": [
+      {
+        "namespace": "mapillary",
+        "legacyProvider": "mapillary",
+        "capabilities": {
+          "discover": {
+            "region": [
+              "Polygon",
+              "MultiPolygon"
+            ],
+            "resume": "none"
+          },
+          "ids": {
+            "lookup": true
+          },
+          "geometry": {
+            "type": "point",
+            "required": true
+          },
+          "assets": [
+            "image"
+          ],
+          "acquire": {
+            "expiringUrls": true,
+            "strategies": [
+              "single"
+            ]
+          }
+        },
+        "fields": "fields.json",
+        "settings": "discovery-settings.json",
+        "politeness": {
+          "maxConcurrency": 16
+        }
+      }
+    ]
+  },
+  "files": {
+    "discovery-settings.json": "94e7de4e2a431dd42c16e5eb6073df8e8718aae804ff8d1de71e2090213be5fd",
+    "fields.json": "b72062a1b456e401e35bbfd8f255dfb29f1e5a71ca96d035750950de30ee4625",
+    "image-plan.json": "7f5b5cbe353a1246f5c67b18ac5455befeb063d873633521a74ce8f7f44a717b",
+    "main.py": "f58ecfbc0f940ca3616a7f357b8f4ec82f3201e0ba4bbb4a2e83c8d1db439850"
+  }
+}

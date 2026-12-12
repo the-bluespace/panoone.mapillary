@@ -1,0 +1,189 @@
+{
+  "planVersion": 1,
+  "asset": {
+    "kind": "image"
+  },
+  "stages": [],
+  "validate": [
+    {
+      "when": "record.computed_geometry == null && record.geometry == null",
+      "fail": "failed",
+      "message": "Mapillary metadata 缺少坐标"
+    },
+    {
+      "when": "!isNumber(var.lon)",
+      "fail": "failed",
+      "message": "无效的经度"
+    },
+    {
+      "when": "!isNumber(var.lat)",
+      "fail": "failed",
+      "message": "无效的纬度"
+    },
+    {
+      "when": "!(var.lon >= -180 && var.lon <= 180 && var.lat >= -90 && var.lat <= 90)",
+      "fail": "failed",
+      "message": "坐标超出有效范围"
+    },
+    {
+      "when": "record.is_pano != true && record.is_pano != false",
+      "fail": "failed",
+      "message": "Mapillary metadata 缺少 is_pano"
+    }
+  ],
+  "fetch": {
+    "strategy": "single",
+    "variants": [
+      {
+        "id": "256",
+        "url": "{record.thumb_256_url}",
+        "width": "min(256, record.width)",
+        "height": "ceil(record.height * min(256, record.width) / record.width)"
+      },
+      {
+        "id": "1024",
+        "url": "{record.thumb_1024_url}",
+        "width": "min(1024, record.width)",
+        "height": "ceil(record.height * min(1024, record.width) / record.width)"
+      },
+      {
+        "id": "2048",
+        "url": "{record.thumb_2048_url}",
+        "width": "min(2048, record.width)",
+        "height": "ceil(record.height * min(2048, record.width) / record.width)"
+      },
+      {
+        "id": "original",
+        "url": "{record.thumb_original_url}",
+        "width": "record.width",
+        "height": "record.height"
+      }
+    ],
+    "choose": [
+      {
+        "when": "coalesce(settings.sourceSizeMode, 'manual') == 'manual'",
+        "fixed": "coalesce(settings.imageSize, '2048')"
+      },
+      {
+        "when": "!(settings.resizeWidth > 0 && settings.resizeHeight > 0)",
+        "largest": true
+      },
+      {
+        "firstCovering": {
+          "width": "fitWithin(record.width, record.height, settings.resizeWidth, settings.resizeHeight).width",
+          "height": "fitWithin(record.width, record.height, settings.resizeWidth, settings.resizeHeight).height"
+        },
+        "tooSmall": {
+          "fail": "failed",
+          "message": "Mapillary metadata：已有规格链接返回的影像尺寸 {decoded.width} × {decoded.height} 无法满足所需的 {target.width} × {target.height}"
+        }
+      }
+    ],
+    "unavailable": {
+      "fail": "failed",
+      "message": "Mapillary metadata：影像 {record.id} 的已保存元信息没有可用规格链接"
+    },
+    "unavailableFixed": {
+      "fail": "failed",
+      "message": "Mapillary metadata：影像 {record.id} 缺少可用的 thumb_{variant.field}_url；可用规格：{variants.available}"
+    },
+    "noCovering": {
+      "fail": "failed",
+      "message": "Mapillary metadata：影像 {record.id} 没有满足 {target.width} × {target.height} 输出尺寸的规格链接；可用规格：{variants.available}"
+    },
+    "needsSize": {
+      "width": {
+        "fail": "failed",
+        "message": "自动选择 Mapillary 规格需要原始影像宽度"
+      },
+      "height": {
+        "fail": "failed",
+        "message": "自动选择 Mapillary 规格需要原始影像高度"
+      }
+    },
+    "retries": {
+      "attempts": "settings.tileRetries",
+      "backoffMs": 500,
+      "retryOn": [
+        "5xx",
+        "408",
+        "429",
+        "network"
+      ],
+      "retryDecodeErrors": false,
+      "failures": [
+        {
+          "when": "status 4xx except 408, 429",
+          "fail": "failed",
+          "message": "Mapillary image：影像 {record.id}，规格 {var.variant}，HTTP {http.status}；请检查已保存链接是否仍然有效"
+        }
+      ],
+      "exhausted": {
+        "fail": "failed",
+        "message": "Mapillary image：影像 {record.id}，规格 {var.variant}，{error}；请检查已保存链接是否仍然有效"
+      }
+    }
+  },
+  "postprocess": [
+    {
+      "op": "resize",
+      "mode": "within",
+      "width": "settings.resizeWidth",
+      "height": "settings.resizeHeight"
+    },
+    {
+      "op": "encode",
+      "format": "jpeg",
+      "quality": "var.quality"
+    }
+  ],
+  "output": {
+    "template": "coalesce(settings.namingTemplate, '{source_id}.jpg')",
+    "vars": {
+      "lat": "if(record.computed_geometry != null, record.computed_geometry.coordinates.1, record.geometry.coordinates.1)",
+      "lon": "if(record.computed_geometry != null, record.computed_geometry.coordinates.0, record.geometry.coordinates.0)",
+      "year": "if(record.captured_at == null, 0, utcYear(record.captured_at))",
+      "month": "if(record.captured_at == null, 0, utcMonth(record.captured_at))",
+      "angle": "coalesce(record.computed_compass_angle, record.compass_angle)",
+      "heading": "if(var.angle == null, 0, round(mod(var.angle, 360)))",
+      "zoom": "0",
+      "rw": "coalesce(settings.resizeWidth, 0)",
+      "rh": "coalesce(settings.resizeHeight, 0)",
+      "imageSubdir": "coalesce(settings.imageSubdir, 'mapillary')",
+      "quality": "coalesce(settings.jpegQuality, 80)"
+    },
+    "prefix": "{var.imageSubdir}/{var.variant}-{var.rw}x{var.rh}-q{var.quality}/",
+    "prefixWhen": "templateHasNoPath"
+  },
+  "manifest": {
+    "success": {
+      "zoom": "''",
+      "heading": "if(var.angle == null, '', str(var.angle))",
+      "year": "if(var.year == 0, '', str(var.year))",
+      "month": "if(var.month == 0, '', format(var.month, '02'))",
+      "captured_at": "if(record.captured_at == null, '', rfc3339(record.captured_at))",
+      "image_type": "if(record.is_pano, 'panorama', 'perspective')",
+      "sequence_id": "coalesce(record.sequence, '')"
+    },
+    "failure": {
+      "zoom": "''"
+    }
+  },
+  "existing": "candidates",
+  "expiry": {
+    "statuses": [
+      401,
+      403
+    ],
+    "refresh": true,
+    "maxRefreshes": 1,
+    "noCredential": {
+      "fail": "failed",
+      "message": "Mapillary image：影像 {record.id}，规格 {var.variant}，HTTP {http.status}；刷新链接需要 Mapillary Token"
+    },
+    "afterRefresh": {
+      "fail": "failed",
+      "message": "Mapillary image：影像 {record.id} 刷新链接后的请求失败，规格 {var.variant}，HTTP {http.status}"
+    }
+  }
+}

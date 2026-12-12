@@ -1,0 +1,22 @@
+[
+  {
+    "name": "sequence",
+    "type": "string",
+    "label": {
+      "en": "Sequence",
+      "zh-CN": "序列",
+      "ja": "シーケンス",
+      "es": "Secuencia"
+    }
+  },
+  {
+    "name": "is_pano",
+    "type": "boolean",
+    "label": {
+      "en": "Panorama",
+      "zh-CN": "全景",
+      "ja": "パノラマ",
+      "es": "Panorama"
+    }
+  }
+]
