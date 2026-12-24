@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "panoone",
   "license": "LicenseRef-PanoOne",
   "engines": {
@@ -92,6 +92,7 @@
         },
         "fields": "fields.json",
         "settings": "discovery-settings.json",
+        "acquireSettings": "download-settings.json",
         "politeness": {
           "maxConcurrency": 16
         }
@@ -100,8 +101,9 @@
   },
   "files": {
     "discovery-settings.json": "94e7de4e2a431dd42c16e5eb6073df8e8718aae804ff8d1de71e2090213be5fd",
+    "download-settings.json": "19fa238e8a374c7dce43a90df4aebf9fd5aac67eb011b77e8026802f27e5bc3b",
     "fields.json": "b72062a1b456e401e35bbfd8f255dfb29f1e5a71ca96d035750950de30ee4625",
-    "image-plan.json": "7f5b5cbe353a1246f5c67b18ac5455befeb063d873633521a74ce8f7f44a717b",
+    "image-plan.json": "91f0c4ef4f0dc9dd18ef38ccb10166eab05e100c3d4bae7e7522c6fc78b836e7",
     "main.py": "f58ecfbc0f940ca3616a7f357b8f4ec82f3201e0ba4bbb4a2e83c8d1db439850"
   }
 }

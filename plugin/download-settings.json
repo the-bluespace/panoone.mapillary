@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mapillary download settings",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "imageSize": {
+      "title": "Source image size",
+      "description": "Image variant for manual source size selection, before output resizing.",
+      "type": "string",
+      "enum": ["256", "1024", "2048", "original"],
+      "default": "2048"
+    }
+  }
+}
