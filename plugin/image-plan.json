@@ -62,7 +62,7 @@
     "choose": [
       {
         "when": "coalesce(settings.sourceSizeMode, 'manual') == 'manual'",
-        "fixed": "coalesce(settings.imageSize, '2048')"
+        "fixed": "coalesce(settings.plugin.imageSize, settings.imageSize, '2048')"
       },
       {
         "when": "!(settings.resizeWidth > 0 && settings.resizeHeight > 0)",
